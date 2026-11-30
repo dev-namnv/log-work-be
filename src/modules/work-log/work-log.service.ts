@@ -542,7 +542,7 @@ export class WorkLogService {
       year,
       label:
         label ??
-        `${month ? `Báo cáo tháng ${String(month).padStart(2, '0')}/${year}` : `Báo cáo năm ${year}`} - ${account.firstName} ${account.lastName}`.trim(),
+        `${month ? `Báo cáo tháng ${String(month).padStart(2, '0')}/${year}` : `Báo cáo theo tháng - ${year}`} - ${account.firstName} ${account.lastName}`.trim(),
       expiresAt: expiresAt ? new Date(expiresAt) : null,
       isActive: true,
     });
