@@ -12,12 +12,18 @@ import {
 } from 'class-validator';
 
 export class CreateShareLinkDto {
-  @ApiProperty({ minimum: 1, maximum: 12, description: 'Month (1-12)' })
+  @ApiProperty({
+    required: false,
+    minimum: 1,
+    maximum: 12,
+    description: 'Month (1-12). Omit to share the whole year.',
+  })
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(12)
-  month: number;
+  month?: number;
 
   @ApiProperty({ minimum: 2000, description: 'Year (e.g. 2026)' })
   @Type(() => Number)
