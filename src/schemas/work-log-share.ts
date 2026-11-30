@@ -20,8 +20,9 @@ export class WorkLogShare extends Document {
   @Prop({ type: Types.ObjectId, ref: Organization.name, default: null })
   organization: Types.ObjectId | null;
 
-  @Prop({ required: true, min: 1, max: 12 })
-  month: number;
+  /** Shared month (1-12), or null to share the whole year */
+  @Prop({ type: Number, min: 1, max: 12, default: null })
+  month: number | null;
 
   @Prop({ required: true, min: 2000 })
   year: number;

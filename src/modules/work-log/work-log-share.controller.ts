@@ -1,4 +1,12 @@
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Auth } from 'src/decorators/auth.decorator';
 import { CurrentAccount } from 'src/decorators/currentAccount.decorator';
@@ -6,6 +14,7 @@ import { SkipCache } from 'src/decorators/skip-cache.decorator';
 import { MongoIdDto } from 'src/dto/mongoId.dto';
 import { Account } from 'src/schemas/account';
 import { CreateShareLinkDto } from './dto/createShareLink.dto';
+import { ViewSharedReportDto } from './dto/viewSharedReport.dto';
 import { WorkLogService } from './work-log.service';
 
 /**
@@ -18,6 +27,7 @@ import { WorkLogService } from './work-log.service';
  *
  * Public route (no auth required — accessible by HR / accounting):
  *   GET    /work-log/share/:token/view — view the shared monthly report
+ *          (?month=N required when the share has no fixed month)
  */
 @SkipCache()
 @Controller('work-log/share')
@@ -65,7 +75,10 @@ export class WorkLogShareController {
       'Returns full monthly work-log data: account info, organization, total hours, OT hours, attendance rate and individual log entries. Intended to be shared with HR or accounting.',
   })
   @Get(':token/view')
-  async view(@Param('token') token: string) {
-    return this.workLogService.viewSharedReport(token);
+  async view(
+    @Param('token') token: string,
+    @Query() query: ViewSharedReportDto,
+  ) {
+    return this.workLogService.viewSharedReport(token, query.month);
   }
 }

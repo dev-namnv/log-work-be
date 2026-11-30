@@ -538,11 +538,11 @@ export class WorkLogService {
       token,
       account: account._id,
       organization: organizationId ? new Types.ObjectId(organizationId) : null,
-      month,
+      month: month ?? null,
       year,
       label:
         label ??
-        `Báo cáo tháng ${String(month).padStart(2, '0')}/${year} — ${account.firstName} ${account.lastName}`.trim(),
+        `${month ? `Báo cáo tháng ${String(month).padStart(2, '0')}/${year}` : `Báo cáo năm ${year}`} - ${account.firstName} ${account.lastName}`.trim(),
       expiresAt: expiresAt ? new Date(expiresAt) : null,
       isActive: true,
     });
@@ -568,7 +568,7 @@ export class WorkLogService {
     return { message: 'Share link revoked' };
   }
 
-  async viewSharedReport(token: string) {
+  async viewSharedReport(token: string, viewerMonth?: number) {
     const share = await this.workLogShareModel
       .findOne({ token })
       .populate('account', '_id firstName lastName email avatar')
@@ -583,7 +583,12 @@ export class WorkLogService {
     }
 
     const accountId = (share.account as any)._id;
-    const { month, year } = share;
+    const { year } = share;
+    // Month comes from the share, or from the viewer when the share was
+    // created without one. Read always needs a month.
+    const month = share.month ?? viewerMonth;
+    if (!month)
+      throw new BadRequestException('month is required to view this report');
     const organizationId = share.organization
       ? (share.organization as any)._id.toString()
       : undefined;
