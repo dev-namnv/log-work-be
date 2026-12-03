@@ -36,6 +36,7 @@ import { CreateShareLinkDto } from './dto/createShareLink.dto';
 import { CreateWorkLogDto } from './dto/createWorkLog.dto';
 import { MonthlyReportDto } from './dto/monthlyReport.dto';
 import { SearchWorkLogDto } from './dto/searchWorkLog.dto';
+import { UpdateShareLinkDto } from './dto/updateShareLink.dto';
 import { UpdateWorkLogDto } from './dto/updateWorkLog.dto';
 import { WorkLogByOrganizationDto } from './dto/workLogByOrganization.dto';
 
@@ -556,6 +557,39 @@ export class WorkLogService {
       .populate('organization', '_id name')
       .sort({ createdAt: -1 })
       .lean();
+  }
+
+  async updateShareLink(account: Account, id: string, dto: UpdateShareLinkDto) {
+    const share = await this.workLogShareModel.findById(id);
+    if (!share) throw new NotFoundException('Share link not found');
+    if (share.account.toString() !== account._id.toString()) {
+      throw new ForbiddenException('Access denied');
+    }
+
+    const { month, year, organizationId, label, expiresAt, isActive } = dto;
+
+    if (organizationId) {
+      const org = await this.organizationModel.findById(organizationId);
+      if (!org) throw new NotFoundException('Organization not found');
+      const isMember =
+        org.members.some((m) => m.toString() === account._id.toString()) ||
+        org.owner.toString() === account._id.toString();
+      if (!isMember)
+        throw new ForbiddenException(
+          'You are not a member of this organization',
+        );
+      share.organization = new Types.ObjectId(organizationId);
+    }
+
+    if (month !== undefined) share.month = month;
+    if (year !== undefined) share.year = year;
+    if (label !== undefined) share.label = label;
+    if (expiresAt !== undefined)
+      share.expiresAt = expiresAt ? new Date(expiresAt) : null;
+    if (isActive !== undefined) share.isActive = isActive;
+
+    await share.save();
+    return share;
   }
 
   async revokeShareLink(account: Account, id: string) {

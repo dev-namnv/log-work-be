@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
@@ -14,6 +15,7 @@ import { SkipCache } from 'src/decorators/skip-cache.decorator';
 import { MongoIdDto } from 'src/dto/mongoId.dto';
 import { Account } from 'src/schemas/account';
 import { CreateShareLinkDto } from './dto/createShareLink.dto';
+import { UpdateShareLinkDto } from './dto/updateShareLink.dto';
 import { ViewSharedReportDto } from './dto/viewSharedReport.dto';
 import { WorkLogService } from './work-log.service';
 
@@ -23,6 +25,7 @@ import { WorkLogService } from './work-log.service';
  * Authenticated routes (require JWT cookie):
  *   POST   /work-log/share          — generate a new share link
  *   GET    /work-log/share          — list current user's share links
+ *   PATCH  /work-log/share/:id      — update a share link
  *   DELETE /work-log/share/:id/delete — revoke a share link
  *
  * Public route (no auth required — accessible by HR / accounting):
@@ -55,6 +58,20 @@ export class WorkLogShareController {
   @Get()
   async list(@CurrentAccount() account: Account) {
     return this.workLogService.listShareLinks(account);
+  }
+
+  @ApiTags('WorkLog Share')
+  @ApiOperation({
+    summary: 'Update a share link (scope, label, expiry, active state)',
+  })
+  @Auth()
+  @Patch(':id')
+  async update(
+    @CurrentAccount() account: Account,
+    @Param() params: MongoIdDto,
+    @Body() dto: UpdateShareLinkDto,
+  ) {
+    return this.workLogService.updateShareLink(account, params.id, dto);
   }
 
   @ApiTags('WorkLog Share')
